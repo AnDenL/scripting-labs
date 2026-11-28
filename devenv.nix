@@ -10,6 +10,8 @@
       uvicorn
       pydantic
       ruff
+      pytest
+      requests
     ]);
   };
 }
