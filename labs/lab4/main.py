@@ -29,20 +29,18 @@ def main(argv=None) -> int:
 
     args = parser.parse_args(argv)
 
-    cve_id = "CVE-" + args.cve.removeprefix("CVE-")
-
-    if not CVE_PATTERN.fullmatch(cve_id):
-        print(f"Error: cve {cve_id} doesn't match the pattern: {CVE_PATTERN.pattern}", file=stderr)
+    if not CVE_PATTERN.fullmatch(args.cve):
+        print(f"Error: cve {args.cve} doesn't match the pattern: {CVE_PATTERN.pattern}", file=stderr)
         return 2
 
     try:
         if args.input is not None:
             responce = load_response(args.input)
         else:
-            responce = fetch_response(cve_id)
+            responce = fetch_response(args.cve)
 
-        record = analysis.extract_record(responce, cve_id)
-        report = analysis.build_report(record, cve_id, variant)
+        record = analysis.extract_record(responce, args.cve)
+        report = analysis.build_report(record, args.cve, variant)
     except requests.exceptions.Timeout:
         print("Error: request to NVD API timed out.", file=stderr)
         return 1
@@ -58,6 +56,9 @@ def main(argv=None) -> int:
         return 1
     except OSError:
         print("Error: failed to read input file.", file=stderr)
+        return 1
+    except (ValueError, TypeError) as exc:
+        print(f"Error: invalid data ({exc}).", file=stderr)
         return 1
 
     print(json.dumps(report, ensure_ascii=False))
