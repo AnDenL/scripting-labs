@@ -1,16 +1,6 @@
 import math
 from typing import Any
 
-ALLOWED_VALUES: dict[str, set[str]] = {
-    "attackVector": {"NETWORK", "ADJACENT_NETWORK", "LOCAL", "PHYSICAL"},
-    "attackComplexity": {"LOW", "HIGH"},
-    "privilegesRequired": {"NONE", "LOW", "HIGH"},
-    "userInteraction": {"NONE", "REQUIRED"},
-    "scope": {"UNCHANGED", "CHANGED"},
-    "confidentialityImpact": {"NONE", "LOW", "HIGH"},
-    "integrityImpact": {"NONE", "LOW", "HIGH"},
-    "availabilityImpact": {"NONE", "LOW", "HIGH"},
-}
 
 def _check_non_empty_str(value: Any, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
@@ -147,7 +137,7 @@ def build_report(
     if (
         isinstance(variant, bool)
         or not isinstance(variant, int)
-        or variant not in range(0, 16)
+        or variant not in range(1, 16)
     ):
         raise ValueError("Variant must be a integer number between 1 and 15")
 
@@ -185,10 +175,10 @@ def build_report(
         decision = "insufficient_data"
     else:
         raw_observed = cvss_data[field]
-        if (
-            not isinstance(raw_observed, str)
-            or raw_observed not in ALLOWED_VALUES[field]
-        ):
+        if not isinstance(raw_observed, str) or raw_observed not in {
+            "NONE",
+            "REQUIRED",
+        }:
             raise ValueError(f"Invalid field value '{field}'")
         observed = raw_observed
         decision = (
