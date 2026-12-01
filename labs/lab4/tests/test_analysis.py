@@ -33,17 +33,27 @@ def test_variant_11_rules(score, ui, expected_decision):
 
 def test_special_statuses():
     rec_empty = analysis.extract_record({"vulnerabilities": []}, "CVE-2099-10001")
-    assert analysis.build_report(rec_empty, "CVE-2099-10001", 11)["decision"] == "not_found"
+    assert (
+        analysis.build_report(rec_empty, "CVE-2099-10001", 11)["decision"]
+        == "not_found"
+    )
 
     data_rej = copy.deepcopy(BASE_CVE)
     data_rej["vulnerabilities"][0]["cve"]["vulnStatus"] = "Rejected"
     rec_rej = analysis.extract_record(data_rej, "CVE-2099-10001")
-    assert analysis.build_report(rec_rej, "CVE-2099-10001", 11)["decision"] == "rejected"
+    assert (
+        analysis.build_report(rec_rej, "CVE-2099-10001", 11)["decision"] == "rejected"
+    )
 
     data_no_ui = copy.deepcopy(BASE_CVE)
-    del data_no_ui["vulnerabilities"][0]["cve"]["metrics"]["cvssMetricV31"][0]["cvssData"]["userInteraction"]
+    del data_no_ui["vulnerabilities"][0]["cve"]["metrics"]["cvssMetricV31"][0][
+        "cvssData"
+    ]["userInteraction"]
     rec_no_ui = analysis.extract_record(data_no_ui, "CVE-2099-10001")
-    assert analysis.build_report(rec_no_ui, "CVE-2099-10001", 11)["decision"] == "insufficient_data"
+    assert (
+        analysis.build_report(rec_no_ui, "CVE-2099-10001", 11)["decision"]
+        == "insufficient_data"
+    )
 
 
 def test_primary_metric_priority():
@@ -63,7 +73,9 @@ def test_primary_metric_priority():
 
 def test_invalid_field_raises():
     data = copy.deepcopy(BASE_CVE)
-    data["vulnerabilities"][0]["cve"]["metrics"]["cvssMetricV31"][0]["cvssData"]["userInteraction"] = "WRONG"
+    data["vulnerabilities"][0]["cve"]["metrics"]["cvssMetricV31"][0]["cvssData"][
+        "userInteraction"
+    ] = "WRONG"
 
     record = analysis.extract_record(data, "CVE-2099-10001")
     with pytest.raises(ValueError):

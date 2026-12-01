@@ -25,6 +25,7 @@ def test_fetch_uses_expected_request(monkeypatch):
     )
     response.raise_for_status.assert_called_once_with()
 
+
 def test_build_headers(monkeypatch):
     assert api_client.build_headers() == {"Accept": "application/json"}
 
@@ -38,12 +39,16 @@ def test_build_headers(monkeypatch):
 def test_fetch_errors(monkeypatch):
     bad_resp = Mock(spec=requests.Response)
     bad_resp.status_code = 404
-    bad_resp.raise_for_status.side_effect = requests.exceptions.HTTPError(response=bad_resp)
+    bad_resp.raise_for_status.side_effect = requests.exceptions.HTTPError(
+        response=bad_resp
+    )
     monkeypatch.setattr(api_client.requests, "get", Mock(return_value=bad_resp))
 
     with pytest.raises(requests.exceptions.HTTPError):
         api_client.fetch_response("CVE-2099-10001")
 
-    monkeypatch.setattr(api_client.requests, "get", Mock(side_effect=requests.exceptions.Timeout()))
+    monkeypatch.setattr(
+        api_client.requests, "get", Mock(side_effect=requests.exceptions.Timeout())
+    )
     with pytest.raises(requests.exceptions.Timeout):
         api_client.fetch_response("CVE-2099-10001")

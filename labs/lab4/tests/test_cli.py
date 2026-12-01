@@ -19,7 +19,10 @@ def test_cli_local_success(capsys):
 def test_cli_errors(tmp_path, capsys):
     assert cli_main.main(["--cve", "2099-10001"]) == 2
 
-    assert cli_main.main(["--cve", "CVE-2099-10001", "--input", str(tmp_path / "no.json")]) == 1
+    assert (
+        cli_main.main(["--cve", "CVE-2099-10001", "--input", str(tmp_path / "no.json")])
+        == 1
+    )
 
     bad_file = tmp_path / "bad.json"
     bad_file.write_text("{broken", encoding="utf-8")

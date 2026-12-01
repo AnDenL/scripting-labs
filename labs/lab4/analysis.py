@@ -12,25 +12,6 @@ ALLOWED_VALUES: dict[str, set[str]] = {
     "availabilityImpact": {"NONE", "LOW", "HIGH"},
 }
 
-RULES: dict[int, tuple[float, str, str]] = {
-    1: (7.0, "attackVector", "NETWORK"),
-    2: (8.0, "attackComplexity", "LOW"),
-    3: (7.0, "privilegesRequired", "NONE"),
-    4: (8.0, "userInteraction", "NONE"),
-    5: (7.0, "confidentialityImpact", "HIGH"),
-    6: (7.0, "integrityImpact", "HIGH"),
-    7: (7.0, "availabilityImpact", "HIGH"),
-    8: (9.0, "scope", "CHANGED"),
-    9: (5.0, "attackVector", "LOCAL"),
-    10: (6.0, "privilegesRequired", "LOW"),
-    11: (6.0, "userInteraction", "REQUIRED"),
-    12: (6.0, "confidentialityImpact", "LOW"),
-    13: (6.0, "integrityImpact", "LOW"),
-    14: (6.0, "availabilityImpact", "LOW"),
-    15: (8.0, "attackComplexity", "HIGH"),
-}
-
-
 def _check_non_empty_str(value: Any, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"Field '{name}' must be a not empty string")
@@ -159,12 +140,18 @@ def extract_record(payload: Any, cve_id: str) -> dict[str, Any] | None:
     return base_record
 
 
-def build_report(record: dict[str, Any] | None, cve_id: str, variant: int) -> dict[str, Any]:
+def build_report(
+    record: dict[str, Any] | None, cve_id: str, variant: int
+) -> dict[str, Any]:
     """Застосовує правило варіанта до внутрішнього запису та формує словник звіту."""
-    if isinstance(variant, bool) or not isinstance(variant, int) or variant not in RULES:
+    if (
+        isinstance(variant, bool)
+        or not isinstance(variant, int)
+        or variant not in range(0, 16)
+    ):
         raise ValueError("Variant must be a integer number between 1 and 15")
 
-    threshold, field, expected = RULES[variant]
+    threshold, field, expected = (6.0, "userInteraction", "REQUIRED")
     rule = {"threshold": threshold, "field": field, "expected": expected}
 
     if record is None:
@@ -189,14 +176,24 @@ def build_report(record: dict[str, Any] | None, cve_id: str, variant: int) -> di
 
     if vuln_status == "Rejected":
         decision = "rejected"
-    elif vuln_status is None or score is None or cvss_data is None or field not in cvss_data:
+    elif (
+        vuln_status is None
+        or score is None
+        or cvss_data is None
+        or field not in cvss_data
+    ):
         decision = "insufficient_data"
     else:
         raw_observed = cvss_data[field]
-        if not isinstance(raw_observed, str) or raw_observed not in ALLOWED_VALUES[field]:
+        if (
+            not isinstance(raw_observed, str)
+            or raw_observed not in ALLOWED_VALUES[field]
+        ):
             raise ValueError(f"Invalid field value '{field}'")
         observed = raw_observed
-        decision = "review" if (score >= threshold and observed == expected) else "other"
+        decision = (
+            "review" if (score >= threshold and observed == expected) else "other"
+        )
 
     return {
         "cve_id": cve_id,

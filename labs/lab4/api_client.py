@@ -5,6 +5,7 @@ import requests
 
 API_URL = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
+
 def build_headers() -> dict[str, str]:
     headers = {"Accept": "application/json"}
 
@@ -16,7 +17,8 @@ def build_headers() -> dict[str, str]:
 
 
 def fetch_response(cve_id) -> Any:
-    r = requests.get(API_URL,
+    r = requests.get(
+        API_URL,
         params={"cveId": cve_id},
         headers=build_headers(),
         timeout=(3.05, 10),

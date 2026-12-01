@@ -12,6 +12,7 @@ from .api_client import fetch_response
 
 CVE_PATTERN = re.compile("CVE-[0-9]{4}-[0-9]{4,}")
 
+
 def load_response(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -19,18 +20,30 @@ def load_response(path):
 
 def main(argv=None) -> int:
     variant = student.VARIANT_NUMBER
-    if isinstance(variant, bool) or not isinstance(variant, int) or not (1 <= variant <= 15):
-        print(f"Error: Expected variant to be an integer between 1 and 15 but recieved: {variant}", file=stderr)
+    if (
+        isinstance(variant, bool)
+        or not isinstance(variant, int)
+        or not (1 <= variant <= 15)
+    ):
+        print(
+            f"Error: Expected variant to be an integer between 1 and 15 but recieved: {variant}",
+            file=stderr,
+        )
         return 2
 
-    parser = argparse.ArgumentParser(description="A program for rating and viewing CVE records from NVD",)
+    parser = argparse.ArgumentParser(
+        description="A program for rating and viewing CVE records from NVD",
+    )
     parser.add_argument("--cve", required=True)
     parser.add_argument("--input")
 
     args = parser.parse_args(argv)
 
     if not CVE_PATTERN.fullmatch(args.cve):
-        print(f"Error: cve {args.cve} doesn't match the pattern: {CVE_PATTERN.pattern}", file=stderr)
+        print(
+            f"Error: cve {args.cve} doesn't match the pattern: {CVE_PATTERN.pattern}",
+            file=stderr,
+        )
         return 2
 
     try:
